@@ -1,0 +1,15 @@
+[package]
+name = "artcraft-android-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Shared native Android shell for all ArtCraft apps (Lenovo Idea Tab Pro Gen 2 + Tab Pen Plus stylus pipeline, gestures, tablet UI scaling, and SAF storage)."
+
+[features]
+default = []
+# Enable inside Android NDK / CI builds where android-activity, jni, eframe, and wgpu are linked.
+android-runtime = []
+
+[lib]
+crate-type = ["rlib"]

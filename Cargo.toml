@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/artcraft-android-shell",
+    "apps/vectorcraft-android",
+    "apps/photocraft-android",
+    "apps/anicraft-android",
+    "apps/texturecraft-android",
+    "apps/materialcraft-android",
+    "apps/filmcraft-android",
+    "apps/lightcraft-android",
+    "apps/pdfcraft-android",
+    "apps/effectcraft-android",
+    "apps/designcraft-android",
+    "apps/figcraft-android",
+    "apps/soundcraft-android",
+    "apps/cadcraft-android",
+    "apps/wordcraft-android",
+    "apps/deckcraft-android",
+    "apps/gridcraft-android",
+]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+authors = ["FunnyEivske <openart-hub@local>"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

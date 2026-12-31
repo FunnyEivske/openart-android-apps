@@ -1,0 +1,18 @@
+[package]
+name = "photocraft-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Native arm64-v8a Android shell for PhotoCraft Android (storytold/photocraft)."
+
+[features]
+default = []
+# Enabled by CI only after verifying a maintainer-pinned upstream commit SHA.
+android-runtime = ["artcraft-android-shell/android-runtime"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+artcraft-android-shell = { path = "../../crates/artcraft-android-shell" }
