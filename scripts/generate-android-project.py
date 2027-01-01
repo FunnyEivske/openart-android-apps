@@ -65,6 +65,14 @@ project(":android-shared").projectDir = file("{shared_rel}")
         encoding="utf-8",
     )
 
+    (out_dir / "gradle.properties").write_text(
+        """android.useAndroidX=true
+android.enableJetifier=false
+org.gradle.jvmargs=-Xmx4g
+""",
+        encoding="utf-8",
+    )
+
     (out_dir / "build.gradle.kts").write_text(
         """plugins {
     id("com.android.application") version "8.7.2" apply false

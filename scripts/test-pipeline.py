@@ -125,6 +125,8 @@ def main() -> int:
                 "--out-dir", str(proj_dir),
             ])
             assert (proj_dir / "settings.gradle.kts").is_file()
+            gradle_props = (proj_dir / "gradle.properties").read_text(encoding="utf-8")
+            assert "android.useAndroidX=true" in gradle_props, f"missing android.useAndroidX=true for {app_id}"
             assert (proj_dir / "build.gradle.kts").is_file()
             assert (proj_dir / "app" / "build.gradle.kts").is_file()
             manifest_xml = (proj_dir / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")

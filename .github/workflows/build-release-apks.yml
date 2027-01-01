@@ -167,6 +167,32 @@ jobs:
           fi
           echo "Verified exact pinned commit for ${{ matrix.app_id }}: ${HEAD_SHA}"
 
+      - name: Install matching wasm-bindgen-cli (for xtask-web apps)
+        if: matrix.web_build_mode == 'xtask-web'
+        run: |
+          UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
+          WBG_VER=$(python3 - "${UP_DIR}/Cargo.lock" <<'PY'
+          import re, sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(encoding="utf-8")
+          m = re.search(r'name = "wasm-bindgen"\nversion = "([^"]+)"', text)
+          if not m:
+              raise SystemExit("ERROR: wasm-bindgen version not found in Cargo.lock")
+          print(m.group(1))
+          PY
+          )
+          echo "Installing wasm-bindgen-cli v${WBG_VER}..."
+          URL="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WBG_VER}/wasm-bindgen-${WBG_VER}-x86_64-unknown-linux-musl.tar.gz"
+          if curl -fsSL "$URL" -o /tmp/wbg.tar.gz; then
+            tar -xzf /tmp/wbg.tar.gz -C /tmp
+            cp "/tmp/wasm-bindgen-${WBG_VER}-x86_64-unknown-linux-musl/wasm-bindgen" /usr/local/bin/wasm-bindgen
+            chmod +x /usr/local/bin/wasm-bindgen
+            rm -rf /tmp/wbg.tar.gz "/tmp/wasm-bindgen-${WBG_VER}-x86_64-unknown-linux-musl"
+          else
+            cargo install --locked wasm-bindgen-cli --version "${WBG_VER}"
+          fi
+          wasm-bindgen --version
+
       - name: Compile studio web bundle
         run: |
           UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
