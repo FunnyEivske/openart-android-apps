@@ -131,6 +131,12 @@ def main() -> int:
             assert (proj_dir / "app" / "build.gradle.kts").is_file()
             manifest_xml = (proj_dir / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
             assert 'android:largeHeap="true"' in manifest_xml, f"missing largeHeap for {app_id}"
+            assert 'android:icon="@mipmap/ic_launcher"' in manifest_xml, f"missing adaptive icon ref for {app_id}"
+            adaptive_xml = (proj_dir / "app" / "src" / "main" / "res" / "mipmap-anydpi-v26" / "ic_launcher.xml").read_text(encoding="utf-8")
+            assert "<monochrome" in adaptive_xml, f"missing <monochrome> themed icon for {app_id}"
+            assert (proj_dir / "app" / "src" / "main" / "res" / "drawable-xxxhdpi" / "ic_launcher_monochrome.png").is_file()
+            assert (proj_dir / "app" / "src" / "main" / "res" / "drawable-xxxhdpi" / "ic_launcher_foreground.png").is_file()
+            assert (proj_dir / "app" / "src" / "main" / "res" / "mipmap-xxxhdpi" / "ic_launcher.png").is_file()
             if app_id == "soundcraft":
                 assert 'android.permission.RECORD_AUDIO' in manifest_xml, "soundcraft missing RECORD_AUDIO"
                 assert 'android.hardware.audio.low_latency' in manifest_xml, "soundcraft missing audio.low_latency"

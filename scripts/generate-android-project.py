@@ -26,18 +26,66 @@ def generate_project(root: Path, app_id: str, out_dir: Path) -> Path:
     pkg = app["package_name"]
     pkg_path = pkg.replace(".", "/")
     shared_rel = (root / "crates" / "artcraft-android-shell" / "android-shared").resolve()
+    app_icon_dir = root / "branding" / "icons" / app_id
     logo_src = root / "branding" / "openart-logo.png"
 
     out_dir.mkdir(parents=True, exist_ok=True)
     app_dir = out_dir / "app"
+    res_dir = app_dir / "src" / "main" / "res"
     java_dir = app_dir / "src" / "main" / "java" / pkg_path
-    xml_dir = app_dir / "src" / "main" / "res" / "xml"
-    drawable_dir = app_dir / "src" / "main" / "res" / "drawable"
+    xml_dir = res_dir / "xml"
+    drawable_xxxhdpi_dir = res_dir / "drawable-xxxhdpi"
+    mipmap_xxxhdpi_dir = res_dir / "mipmap-xxxhdpi"
+    mipmap_anydpi_dir = res_dir / "mipmap-anydpi-v26"
+    values_dir = res_dir / "values"
     studio_assets_dir = app_dir / "src" / "main" / "assets" / "studio"
-    for d in (java_dir, xml_dir, drawable_dir, studio_assets_dir):
+    for d in (
+        java_dir,
+        xml_dir,
+        drawable_xxxhdpi_dir,
+        mipmap_xxxhdpi_dir,
+        mipmap_anydpi_dir,
+        values_dir,
+        studio_assets_dir,
+    ):
         d.mkdir(parents=True, exist_ok=True)
 
-    if logo_src.is_file():
+    if (app_icon_dir / "ic_launcher_foreground.png").is_file() and (
+        app_icon_dir / "ic_launcher_monochrome.png"
+    ).is_file():
+        colors = json.loads((app_icon_dir / "colors.json").read_text(encoding="utf-8"))
+        dark_bg = colors["dark_bg"]
+        shutil.copy2(
+            app_icon_dir / "ic_launcher_foreground.png",
+            drawable_xxxhdpi_dir / "ic_launcher_foreground.png",
+        )
+        shutil.copy2(
+            app_icon_dir / "ic_launcher_monochrome.png",
+            drawable_xxxhdpi_dir / "ic_launcher_monochrome.png",
+        )
+        shutil.copy2(app_icon_dir / "ic_launcher.png", mipmap_xxxhdpi_dir / "ic_launcher.png")
+        shutil.copy2(app_icon_dir / "ic_launcher.png", mipmap_xxxhdpi_dir / "ic_launcher_round.png")
+        (values_dir / "ic_launcher_background.xml").write_text(
+            f"""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">{dark_bg}</color>
+</resources>
+""",
+            encoding="utf-8",
+        )
+        adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
+"""
+        (mipmap_anydpi_dir / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+        (mipmap_anydpi_dir / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
+        icon_attr = '\n        android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"'
+    elif logo_src.is_file():
+        drawable_dir = res_dir / "drawable"
+        drawable_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(logo_src, drawable_dir / "ic_launcher.png")
         icon_attr = '\n        android:icon="@drawable/ic_launcher"\n        android:roundIcon="@drawable/ic_launcher"'
     else:
