@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2027-01-01T00:38:03Z",
+  "updated_at": "2027-01-01T13:14:11Z",
   "curated_by": "FunnyEivske",
   "release_policy": "human-gated-pinned-commits",
   "signing_policy": "single-maintainer-release-keystore",
@@ -40,12 +40,44 @@
         ".png",
         ".jpg"
       ],
-      "release_notes": "Offisiell KDE arm64-v8a APK med full støtte for Lenovo Tab Pen Plus (4096 trykknivåer, helning og håndflateavvisning).",
+      "release_notes": "Offisiell Krita for Android (org.krita) — støtter både Google Play Store og direkte KDE-APK med full Lenovo Tab Pen Plus-støtte (4096 trykknivåer, helning og håndflateavvisning) samt automatisk gjenkjenning hvis allerede installert.",
       "published_at": "2026-10-14T00:00:00Z",
       "approved_by": null,
       "approved_at": null,
       "audit_notes": "Official signed KDE release.",
       "tablet_tier": "official"
+    },
+    {
+      "app_id": "blender",
+      "name": "Blender Android",
+      "package_name": "org.blender.blender",
+      "crate_name": null,
+      "source_mode": "community-unofficial",
+      "upstream_repo": "Wanderson-Magalhaes/blender_for_android",
+      "upstream_ref": "v5.3.1-android",
+      "upstream_ui_crate": null,
+      "pinned_commit": null,
+      "version_name": "5.3.1",
+      "version_code": 5030101,
+      "apk_url": "https://github.com/Wanderson-Magalhaes/blender_for_android/releases/download/v5.3.1-android/Blender-Android-5.3.1-Full-Standard.apk",
+      "sha256": null,
+      "stylus_profile": "3d",
+      "stylus_ready": true,
+      "lenovo_pen_plus": true,
+      "file_extensions": [
+        ".blend",
+        ".fbx",
+        ".obj",
+        ".stl",
+        ".glb",
+        ".gltf"
+      ],
+      "release_notes": "Uoffisiell community-port av Blender 5.3.1 for Android (arm64-v8a, krever Vulkan 1.1+ / Android 12+). Støtter penn, touch-kontroller og automatisk gjenkjenning hvis allerede installert.",
+      "published_at": "2026-11-20T21:05:37Z",
+      "approved_by": "FunnyEivske",
+      "approved_at": "2027-01-01T14:15:00Z",
+      "audit_notes": "Unofficial community Android port (Wanderson-Magalhaes/blender_for_android).",
+      "tablet_tier": "community"
     },
     {
       "app_id": "vectorcraft",

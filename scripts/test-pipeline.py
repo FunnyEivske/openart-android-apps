@@ -23,11 +23,11 @@ def main() -> int:
     manifest = json.loads((ROOT / "apps-manifest.json").read_text(encoding="utf-8"))
     catalog = json.loads((ROOT / "android-catalog.json").read_text(encoding="utf-8"))
 
-    # 1. Valid schema v2 & 17 apps (Krita + 16 native ArtCraft apps)
+    # 1. Valid schema v2 & 18 apps (Krita + Blender Android + 16 native ArtCraft apps)
     assert_eq(manifest["schema_version"], 2, "manifest schema_version")
     assert_eq(catalog["schema_version"], 2, "catalog schema_version")
-    assert_eq(len(manifest["apps"]), 17, "manifest app count")
-    assert_eq(len(catalog["apps"]), 17, "catalog app count")
+    assert_eq(len(manifest["apps"]), 18, "manifest app count")
+    assert_eq(len(catalog["apps"]), 18, "catalog app count")
 
     manifest_ids = [a["app_id"] for a in manifest["apps"]]
     catalog_ids = [a["app_id"] for a in catalog["apps"]]
