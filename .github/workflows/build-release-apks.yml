@@ -257,6 +257,8 @@ jobs:
 
           python3 scripts/generate-android-project.py "${{ matrix.app_id }}" --out-dir "$PROJ_DIR"
           cp -r "${DIST_DIR}/." "${PROJ_DIR}/app/src/main/assets/studio/"
+          # Remove pre-compressed sidecar files (.gz/.br) that trigger Gradle duplicate resource errors (e.g. LightCraft)
+          find "${PROJ_DIR}/app/src/main/assets/studio/" -type f \( -name "*.gz" -o -name "*.br" \) -delete
 
           gradle --no-daemon --project-dir "$PROJ_DIR" :app:assembleRelease
 
