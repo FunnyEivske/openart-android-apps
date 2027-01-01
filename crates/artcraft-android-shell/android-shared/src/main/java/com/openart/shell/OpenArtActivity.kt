@@ -157,26 +157,30 @@ open class OpenArtActivity : GameActivity() {
 
         // Low-latency predicted sample when drawing
         if (!isHover) {
-            motionPredictor?.predict()?.use { predicted ->
-                for (p in 0 until predicted.pointerCount) {
-                    val toolCode = mapToolType(predicted.getToolType(p))
-                    safeNative {
-                        StylusBridge.nativeOnStylusEvent(
-                            predicted.getPointerId(p),
-                            predicted.getX(p),
-                            predicted.getY(p),
-                            predicted.getPressure(p),
-                            predicted.getAxisValue(MotionEvent.AXIS_TILT, p),
-                            predicted.getAxisValue(MotionEvent.AXIS_ORIENTATION, p),
-                            0,
-                            1,
-                            toolCode,
-                            primaryBtn,
-                            secondaryBtn,
-                            predicted.eventTime * 1_000_000L,
-                            1
-                        )
+            motionPredictor?.predict()?.let { predicted ->
+                try {
+                    for (p in 0 until predicted.pointerCount) {
+                        val toolCode = mapToolType(predicted.getToolType(p))
+                        safeNative {
+                            StylusBridge.nativeOnStylusEvent(
+                                predicted.getPointerId(p),
+                                predicted.getX(p),
+                                predicted.getY(p),
+                                predicted.getPressure(p),
+                                predicted.getAxisValue(MotionEvent.AXIS_TILT, p),
+                                predicted.getAxisValue(MotionEvent.AXIS_ORIENTATION, p),
+                                0,
+                                1,
+                                toolCode,
+                                primaryBtn,
+                                secondaryBtn,
+                                predicted.eventTime * 1_000_000L,
+                                1
+                            )
+                        }
                     }
+                } finally {
+                    predicted.recycle()
                 }
             }
         }
@@ -186,7 +190,6 @@ open class OpenArtActivity : GameActivity() {
         MotionEvent.TOOL_TYPE_STYLUS -> StylusBridge.TOOL_TYPE_STYLUS
         MotionEvent.TOOL_TYPE_ERASER -> StylusBridge.TOOL_TYPE_ERASER
         MotionEvent.TOOL_TYPE_MOUSE -> StylusBridge.TOOL_TYPE_MOUSE
-        MotionEvent.TOOL_TYPE_PALM -> StylusBridge.TOOL_TYPE_PALM
         else -> StylusBridge.TOOL_TYPE_FINGER
     }
 

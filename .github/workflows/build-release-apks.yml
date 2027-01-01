@@ -197,6 +197,7 @@ jobs:
         run: |
           UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
           WEB_DIR="${UP_DIR}/${{ matrix.web_build_dir }}"
+          (cd "$UP_DIR" && rustup target add wasm32-unknown-unknown)
           if [ "${{ matrix.web_build_mode }}" = "xtask-web" ]; then
             cd "$UP_DIR"
             cargo xtask web
