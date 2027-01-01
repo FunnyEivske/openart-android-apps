@@ -82,6 +82,8 @@ jobs:
                   "version_name": app["version_name"],
                   "web_build_dir": app.get("web_build_dir", f"apps/{app['app_id']}-web"),
                   "web_build_mode": app.get("web_build_mode", "trunk"),
+                  "official_web_zip_url": app.get("official_web_zip_url", ""),
+                  "official_web_zip_sha256": app.get("official_web_zip_sha256", ""),
               })
 
           if not selected:
@@ -131,11 +133,13 @@ jobs:
           echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
 
       - name: Setup Rust with wasm32 target
+        if: matrix.web_build_mode != 'official-web-zip'
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
 
       - name: Install trunk (prebuilt Linux x64)
+        if: matrix.web_build_mode != 'official-web-zip'
         run: |
           TRUNK_VER="0.21.14"
           curl -fsSL "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VER}/trunk-x86_64-unknown-linux-gnu.tar.gz" \
@@ -153,7 +157,28 @@ jobs:
           echo "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/openart-release.jks"
           echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/openart-release.jks" >> "$GITHUB_ENV"
 
+      - name: Download & SHA-256 verify official pinned web bundle
+        if: matrix.web_build_mode == 'official-web-zip'
+        run: |
+          UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
+          mkdir -p "${UP_DIR}/dist/web"
+          ZIP_PATH="${RUNNER_TEMP}/${{ matrix.app_id }}-web.zip"
+          EXPECTED="${{ matrix.official_web_zip_sha256 }}"
+          if [ -z "$EXPECTED" ]; then
+            echo "SECURITY BLOCK: official_web_zip_sha256 is required." >&2
+            exit 1
+          fi
+          curl -fsSL "${{ matrix.official_web_zip_url }}" -o "$ZIP_PATH"
+          ACTUAL=$(sha256sum "$ZIP_PATH" | awk '{print $1}')
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "SECURITY BLOCK: SHA-256 mismatch! expected=${EXPECTED} actual=${ACTUAL}" >&2
+            exit 1
+          fi
+          unzip -q "$ZIP_PATH" -d "${UP_DIR}/dist/web"
+          echo "Verified official web zip (${ACTUAL}) for ${{ matrix.app_id }}"
+
       - name: Fetch pinned upstream source and verify exact SHA
+        if: matrix.web_build_mode != 'official-web-zip'
         run: |
           UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
           mkdir -p "$UP_DIR"
@@ -194,6 +219,7 @@ jobs:
           wasm-bindgen --version
 
       - name: Compile studio web bundle
+        if: matrix.web_build_mode != 'official-web-zip'
         run: |
           UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
           WEB_DIR="${UP_DIR}/${{ matrix.web_build_dir }}"

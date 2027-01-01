@@ -83,7 +83,9 @@
       "low_latency_audio": false,
       "android_permissions": [],
       "web_build_dir": "apps/vectorcraft-web",
-      "web_build_mode": "trunk"
+      "web_build_mode": "official-web-zip",
+      "official_web_zip_url": "https://github.com/storytold/vectorcraft/releases/download/v0.27.0/vectorcraft-web-0.27.0.zip",
+      "official_web_zip_sha256": "81f4c83d5f81a8db4a306624039a87a02093dea60cdbd9a9368bf2dafefe2c37"
     },
     {
       "app_id": "photocraft",
