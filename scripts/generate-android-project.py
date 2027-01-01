@@ -124,7 +124,7 @@ android {{
     }}
 
     androidResources {{
-        noCompress += listOf("wasm", "ttf", "otf", "woff2")
+        noCompress += listOf("ttf", "otf", "woff2")
     }}
 
     compileOptions {{

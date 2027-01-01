@@ -12,9 +12,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Pure-Kotlin loopback HTTP server bound strictly to `127.0.0.1:0` that serves
- * bundled creative studio assets from Android `assets/studio/` with the exact
- * COOP/COEP headers required for offline high-performance WebAssembly + WebGPU/WebGL2.
+ * Pure-Kotlin loopback HTTP server bound strictly to `127.0.0.1:0` that streams
+ * bundled creative studio assets from Android `assets/studio/` in 64 KB chunks
+ * (zero large heap allocations / OOM crashes) with the exact COOP/COEP headers
+ * required for offline high-performance WebAssembly + WebGPU/WebGL2.
  */
 class LocalStudioServer(
     private val assets: AssetManager,
@@ -37,7 +38,7 @@ class LocalStudioServer(
             try {
                 val client = serverSocket.accept()
                 executor.execute { handleClient(client) }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 if (!running.get()) break
             }
         }
@@ -46,10 +47,9 @@ class LocalStudioServer(
     private fun handleClient(socket: Socket) {
         socket.use { client ->
             try {
-                client.soTimeout = 10_000
+                client.soTimeout = 30_000
                 val reader = BufferedReader(InputStreamReader(client.getInputStream()))
                 val requestLine = reader.readLine() ?: return
-                // Drain remaining request headers
                 while (true) {
                     val line = reader.readLine() ?: break
                     if (line.isEmpty()) break
@@ -59,7 +59,7 @@ class LocalStudioServer(
                 if (parts.size < 2) return
                 val method = parts[0].uppercase()
                 if (method != "GET" && method != "HEAD") {
-                    writeSimpleResponse(client, 405, "Method Not Allowed", "text/plain", ByteArray(0))
+                    writeSimpleResponse(client, 405, "Method Not Allowed", "text/plain")
                     return
                 }
 
@@ -67,32 +67,111 @@ class LocalStudioServer(
                 val relPath = when {
                     rawPath.isEmpty() -> "index.html"
                     rawPath.contains("..") -> {
-                        writeSimpleResponse(client, 403, "Forbidden", "text/plain", ByteArray(0))
+                        writeSimpleResponse(client, 403, "Forbidden", "text/plain")
                         return
                     }
                     else -> rawPath
                 }
 
-                val bytes = readAssetBytes("$assetRoot/$relPath")
-                    ?: if (!relPath.contains('.')) readAssetBytes("$assetRoot/index.html") else null
-
-                if (bytes == null) {
-                    writeSimpleResponse(client, 404, "Not Found", "text/plain", ByteArray(0))
+                val assetPath = resolveAssetPath(relPath)
+                if (assetPath == null) {
+                    writeSimpleResponse(client, 404, "Not Found", "text/plain")
                     return
                 }
 
-                val mime = mimeTypeFor(relPath)
-                val body = if (method == "HEAD") ByteArray(0) else bytes
-                writeResponse(client, 200, "OK", mime, bytes.size, body)
-            } catch (_: Exception) {
-                // Client disconnected early while loading.
+                val mime = mimeTypeFor(assetPath)
+                val knownLength = tryAssetLength(assetPath)
+                val out = BufferedOutputStream(client.getOutputStream(), STREAM_BUFFER_SIZE)
+
+                if (method == "HEAD") {
+                    val headers = buildString {
+                        append("HTTP/1.1 200 OK\r\n")
+                        append("Content-Type: $mime\r\n")
+                        if (knownLength != null) {
+                            append("Content-Length: $knownLength\r\n")
+                        }
+                        appendCommonHeaders()
+                        append("Connection: close\r\n\r\n")
+                    }
+                    out.write(headers.toByteArray(Charsets.US_ASCII))
+                    out.flush()
+                    return
+                }
+
+                if (knownLength != null) {
+                    val headers = buildString {
+                        append("HTTP/1.1 200 OK\r\n")
+                        append("Content-Type: $mime\r\n")
+                        append("Content-Length: $knownLength\r\n")
+                        appendCommonHeaders()
+                        append("Connection: close\r\n\r\n")
+                    }
+                    out.write(headers.toByteArray(Charsets.US_ASCII))
+                    assets.open(assetPath).use { input ->
+                        val buffer = ByteArray(STREAM_BUFFER_SIZE)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            out.write(buffer, 0, read)
+                        }
+                    }
+                    out.flush()
+                } else {
+                    // Asset is ZIP-compressed inside the APK; stream with RFC 9112 chunked encoding.
+                    val headers = buildString {
+                        append("HTTP/1.1 200 OK\r\n")
+                        append("Content-Type: $mime\r\n")
+                        append("Transfer-Encoding: chunked\r\n")
+                        appendCommonHeaders()
+                        append("Connection: close\r\n\r\n")
+                    }
+                    out.write(headers.toByteArray(Charsets.US_ASCII))
+                    assets.open(assetPath).use { input ->
+                        val buffer = ByteArray(STREAM_BUFFER_SIZE)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            out.write("${read.toString(16)}\r\n".toByteArray(Charsets.US_ASCII))
+                            out.write(buffer, 0, read)
+                            out.write(CRLF)
+                        }
+                    }
+                    out.write(CHUNK_END)
+                    out.flush()
+                }
+            } catch (_: Throwable) {
+                // Client disconnected early or IO error while streaming; never crash server thread.
             }
         }
     }
 
-    private fun readAssetBytes(path: String): ByteArray? = try {
-        assets.open(path).use { it.readBytes() }
-    } catch (_: Exception) {
+    private fun StringBuilder.appendCommonHeaders() {
+        append("Cross-Origin-Opener-Policy: same-origin\r\n")
+        append("Cross-Origin-Embedder-Policy: require-corp\r\n")
+        append("Cross-Origin-Resource-Policy: same-origin\r\n")
+        append("Cache-Control: no-cache\r\n")
+    }
+
+    private fun resolveAssetPath(relPath: String): String? {
+        val candidate = "$assetRoot/$relPath"
+        if (assetExists(candidate)) return candidate
+        if (!relPath.contains('.')) {
+            val fallback = "$assetRoot/index.html"
+            if (assetExists(fallback)) return fallback
+        }
+        return null
+    }
+
+    private fun assetExists(path: String): Boolean = try {
+        assets.open(path).close()
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun tryAssetLength(assetPath: String): Long? = try {
+        assets.openFd(assetPath).use { it.length }
+    } catch (_: Throwable) {
         null
     }
 
@@ -100,35 +179,17 @@ class LocalStudioServer(
         client: Socket,
         code: Int,
         status: String,
-        mime: String,
-        body: ByteArray
-    ) {
-        writeResponse(client, code, status, mime, body.size, body)
-    }
-
-    private fun writeResponse(
-        client: Socket,
-        code: Int,
-        status: String,
-        mime: String,
-        contentLength: Int,
-        body: ByteArray
+        mime: String
     ) {
         val out = BufferedOutputStream(client.getOutputStream())
         val headers = buildString {
             append("HTTP/1.1 $code $status\r\n")
             append("Content-Type: $mime\r\n")
-            append("Content-Length: $contentLength\r\n")
-            append("Cross-Origin-Opener-Policy: same-origin\r\n")
-            append("Cross-Origin-Embedder-Policy: require-corp\r\n")
-            append("Cross-Origin-Resource-Policy: same-origin\r\n")
-            append("Cache-Control: no-cache\r\n")
+            append("Content-Length: 0\r\n")
+            appendCommonHeaders()
             append("Connection: close\r\n\r\n")
         }
         out.write(headers.toByteArray(Charsets.US_ASCII))
-        if (body.isNotEmpty()) {
-            out.write(body)
-        }
         out.flush()
     }
 
@@ -157,9 +218,15 @@ class LocalStudioServer(
         if (running.compareAndSet(true, false)) {
             try {
                 serverSocket.close()
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
             }
             executor.shutdownNow()
         }
+    }
+
+    companion object {
+        private const val STREAM_BUFFER_SIZE = 65_536
+        private val CRLF = "\r\n".toByteArray(Charsets.US_ASCII)
+        private val CHUNK_END = "0\r\n\r\n".toByteArray(Charsets.US_ASCII)
     }
 }
