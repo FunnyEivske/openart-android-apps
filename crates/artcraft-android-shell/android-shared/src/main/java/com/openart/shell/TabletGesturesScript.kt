@@ -1,16 +1,22 @@
 package com.openart.shell
 
 /**
- * Universal tablet gesture, Lenovo Tab Pen Plus palm-rejection, sticky-modifier,
- * and collapsible floating quick-bar controller injected into all 16 ArtCraft
- * Android studio WebViews.
+ * Conflict-free tablet quick-bar, Lenovo Tab Pen Plus palm-rejection,
+ * sticky-modifier, and passive multi-finger tap controller injected into all
+ * 16 ArtCraft Android studio WebViews.
  *
- * Gestures (touch only — never triggered by stylus):
- * - 2-finger tap  -> Undo (Ctrl+Z)
- * - 3-finger tap  -> Redo (Ctrl+Shift+Z)
+ * Design invariant:
+ * - Zero synthetic WheelEvent injection and zero multi-finger interception!
+ *   Each studio engine (eframe/egui + craft-libs, and VectorCraft's native
+ *   pencil.rs/touch.rs) owns 100% of 2-finger pan, pinch-zoom, and rotation.
+ * - Any pointer or touch whose `down`/`start` event reaches the app is
+ *   GUARANTEED to deliver its matching `up`/`end`/`cancel` event so phantom
+ *   stuck fingers (and accidental canvas pivoting/rotation) can never occur.
+ *
+ * Passive tap gestures (touch only — never suppress canvas gestures):
+ * - 2-finger tap  -> Undo (Ctrl+Z)   [skipped when app handles it natively]
+ * - 3-finger tap  -> Redo (Ctrl+Shift+Z) [skipped when app handles it natively]
  * - 4-finger tap  -> Toggle floating quick bar
- * - 2-finger pinch -> Smooth zoom (Ctrl+Wheel)
- * - 2-finger drag  -> Smooth canvas pan (Wheel)
  */
 internal object TabletGesturesScript {
     const val JS: String = """
@@ -22,12 +28,12 @@ internal object TabletGesturesScript {
   var PEN_ONLY_KEY = 'openart_pen_only_mode';
 
   var activeTouches = new Map();
+  var blockedPointerIds = new Set();
+  var blockedTouchIds = new Set();
   var gestureMaxFingers = 0;
   var gestureStartTime = 0;
   var gestureMoved = false;
-  var gestureConsumed = false;
-  var lastTwoCenter = null;
-  var lastTwoDist = null;
+  var gestureHadPen = false;
   var lastPenTs = 0;
   var hudTimer = null;
 
@@ -38,6 +44,12 @@ internal object TabletGesturesScript {
     penOnlyMode = localStorage.getItem(PEN_ONLY_KEY) === 'true';
     barCollapsed = localStorage.getItem(BAR_COLLAPSED_KEY) === 'true';
   } catch (e) {}
+
+  function hasNativePenEngine() {
+    // VectorCraft ships its own capture-phase pencil.rs + touch.rs handling pen pressure,
+    // eraser end, hover, palm rejection, 2-finger pan/zoom/rotate, and 2/3-finger Undo/Redo.
+    return Boolean(document.getElementById('vectorcraft_canvas'));
+  }
 
   function haptic() {
     try {
@@ -116,9 +128,9 @@ internal object TabletGesturesScript {
     var canvas = getCanvas();
     var target = (!isTextInput(document.activeElement) && document.activeElement && document.activeElement !== document.body)
       ? document.activeElement
-      : (canvas || document.body || document);
+      : (canvas || document.body || window);
+    // Dispatch ONCE: bubbles:true already delivers the event up to window.
     try { target.dispatchEvent(new KeyboardEvent(type, opts)); } catch (e) {}
-    try { window.dispatchEvent(new KeyboardEvent(type, opts)); } catch (e) {}
   }
 
   function sendShortcut(key, code, mods) {
@@ -132,54 +144,11 @@ internal object TabletGesturesScript {
     }, 18);
   }
 
-  function dispatchWheel(x, y, deltaX, deltaY, ctrlKey) {
-    var target = getCanvas() || document.elementFromPoint(x, y) || document.body;
-    if (!target) return;
-    try {
-      target.dispatchEvent(new WheelEvent('wheel', {
-        clientX: x,
-        clientY: y,
-        deltaX: deltaX,
-        deltaY: deltaY,
-        deltaMode: 0,
-        ctrlKey: Boolean(ctrlKey),
-        bubbles: true,
-        cancelable: true
-      }));
-    } catch (e) {}
-  }
-
   function suppress(e) {
-    try { e.preventDefault(); } catch (err) {}
+    if (e.cancelable) {
+      try { e.preventDefault(); } catch (err) {}
+    }
     try { e.stopImmediatePropagation(); } catch (err) {}
-  }
-
-  function updateTwoFingerMetrics() {
-    if (activeTouches.size !== 2) {
-      lastTwoCenter = null;
-      lastTwoDist = null;
-      return;
-    }
-    var iter = activeTouches.values();
-    var a = iter.next().value;
-    var b = iter.next().value;
-    var cx = (a.x + b.x) / 2;
-    var cy = (a.y + b.y) / 2;
-    var dist = Math.hypot(b.x - a.x, b.y - a.y);
-
-    if (lastTwoCenter && lastTwoDist !== null) {
-      var dx = cx - lastTwoCenter.x;
-      var dy = cy - lastTwoCenter.y;
-      var distDelta = dist - lastTwoDist;
-      if (Math.hypot(dx, dy) > 1.2) {
-        dispatchWheel(cx, cy, -dx * 1.15, -dy * 1.15, false);
-      }
-      if (Math.abs(distDelta) > 1.5) {
-        dispatchWheel(cx, cy, 0, -distDelta * 2.2, true);
-      }
-    }
-    lastTwoCenter = { x: cx, y: cy };
-    lastTwoDist = dist;
   }
 
   function onPointerDown(e) {
@@ -187,6 +156,7 @@ internal object TabletGesturesScript {
 
     if (e.pointerType === 'pen') {
       lastPenTs = performance.now();
+      gestureHadPen = true;
       return;
     }
     if (e.pointerType !== 'touch') return;
@@ -195,35 +165,32 @@ internal object TabletGesturesScript {
       gestureMaxFingers = 0;
       gestureStartTime = performance.now();
       gestureMoved = false;
-      gestureConsumed = false;
-      lastTwoCenter = null;
-      lastTwoDist = null;
+      gestureHadPen = false;
     }
 
     activeTouches.set(e.pointerId, {
       startX: e.clientX,
-      startY: e.clientY,
-      x: e.clientX,
-      y: e.clientY
+      startY: e.clientY
     });
     if (activeTouches.size > gestureMaxFingers) {
       gestureMaxFingers = activeTouches.size;
     }
 
-    // Palm rejection & pen-only canvas protection for single accidental touches
-    var isPalmSize = (e.width > 36 || e.height > 36) && activeTouches.size === 1;
-    var nearPen = activeTouches.size === 1 && (performance.now() - lastPenTs < 350);
-    var penOnlyCanvas = penOnlyMode && activeTouches.size === 1 && e.target && e.target.tagName === 'CANVAS';
-
-    if (isPalmSize || nearPen || penOnlyCanvas) {
-      suppress(e);
+    // Never intercept ANY pointer on studios with their own native pen/touch engine (e.g. VectorCraft),
+    // and NEVER intercept multi-finger (2+) gestures on any studio.
+    if (hasNativePenEngine() || activeTouches.size >= 2) {
       return;
     }
 
-    if (activeTouches.size >= 2) {
-      gestureConsumed = true;
-      updateTwoFingerMetrics();
-      suppress(e);
+    // Single-finger palm rejection / Pen-Only canvas guard for studios without pencil.rs.
+    var onCanvas = Boolean(e.target && e.target.tagName === 'CANVAS');
+    if (onCanvas) {
+      var isPalmSize = e.width > 42 || e.height > 42;
+      var nearPen = (performance.now() - lastPenTs) < 300;
+      if (isPalmSize || nearPen || penOnlyMode) {
+        blockedPointerIds.add(e.pointerId);
+        suppress(e);
+      }
     }
   }
 
@@ -237,28 +204,15 @@ internal object TabletGesturesScript {
     if (e.pointerType !== 'touch') return;
 
     var tracked = activeTouches.get(e.pointerId);
-    if (!tracked) return;
-    tracked.x = e.clientX;
-    tracked.y = e.clientY;
-
-    var moved = Math.hypot(tracked.x - tracked.startX, tracked.y - tracked.startY);
-    if (activeTouches.size === 2 && moved > 10) {
-      gestureMoved = true;
-      gestureConsumed = true;
-    } else if (moved > 20) {
-      gestureMoved = true;
+    if (tracked) {
+      var moved = Math.hypot(e.clientX - tracked.startX, e.clientY - tracked.startY);
+      if (moved > 14) {
+        gestureMoved = true;
+      }
     }
 
-    var isPalmSize = (e.width > 36 || e.height > 36) && activeTouches.size === 1;
-    var nearPen = activeTouches.size === 1 && (performance.now() - lastPenTs < 350);
-    var penOnlyCanvas = penOnlyMode && activeTouches.size === 1 && e.target && e.target.tagName === 'CANVAS';
-
-    if (gestureConsumed || activeTouches.size >= 2) {
-      updateTwoFingerMetrics();
-      suppress(e);
-      return;
-    }
-    if (isPalmSize || nearPen || penOnlyCanvas) {
+    // Only suppress pointers whose pointerdown we originally blocked.
+    if (blockedPointerIds.has(e.pointerId)) {
       suppress(e);
     }
   }
@@ -269,46 +223,89 @@ internal object TabletGesturesScript {
       return;
     }
     if (e.pointerType !== 'touch') return;
-    if (!activeTouches.has(e.pointerId)) return;
 
+    var wasBlocked = blockedPointerIds.delete(e.pointerId);
     activeTouches.delete(e.pointerId);
-    var wasConsumed = gestureConsumed;
-    if (wasConsumed && !isOwnUi(e.target)) {
-      suppress(e);
-    }
 
-    if (activeTouches.size < 2) {
-      lastTwoCenter = null;
-      lastTwoDist = null;
+    // Golden invariant: if pointerdown reached the app, pointerup/cancel MUST reach it too.
+    if (wasBlocked) {
+      suppress(e);
     }
 
     if (activeTouches.size === 0) {
       var elapsed = performance.now() - gestureStartTime;
-      if (!gestureMoved && elapsed < 360) {
-        if (gestureMaxFingers === 2) {
-          sendShortcut('z', 'KeyZ', { ctrl: true });
-          showHud('\u21B6 Undo');
-          haptic();
-        } else if (gestureMaxFingers === 3) {
-          sendShortcut('Z', 'KeyZ', { ctrl: true, shift: true });
-          showHud('\u21B7 Redo');
-          haptic();
-        } else if (gestureMaxFingers === 4) {
+      if (!gestureMoved && !gestureHadPen && elapsed < 280) {
+        if (gestureMaxFingers === 4) {
           setBarCollapsed(!barCollapsed);
           showHud(barCollapsed ? 'Bar Hidden' : 'Bar Shown');
           haptic();
+        } else if (!hasNativePenEngine()) {
+          if (gestureMaxFingers === 2) {
+            sendShortcut('z', 'KeyZ', { ctrl: true });
+            showHud('\u21B6 Undo');
+            haptic();
+          } else if (gestureMaxFingers === 3) {
+            sendShortcut('Z', 'KeyZ', { ctrl: true, shift: true });
+            showHud('\u21B7 Redo');
+            haptic();
+          }
         }
       }
       gestureMaxFingers = 0;
       gestureMoved = false;
-      gestureConsumed = false;
+      gestureHadPen = false;
     }
   }
 
-  window.addEventListener('pointerdown', onPointerDown, true);
-  window.addEventListener('pointermove', onPointerMove, true);
-  window.addEventListener('pointerup', onPointerEnd, true);
-  window.addEventListener('pointercancel', onPointerEnd, true);
+  // Matching DOM touch guard ONLY for single-finger palm / Pen-Only blocking on non-VectorCraft apps.
+  function onTouchStart(e) {
+    if (isOwnUi(e.target) || hasNativePenEngine()) return;
+    if (!e.touches || e.touches.length !== 1) return;
+    var onCanvas = Boolean(e.target && e.target.tagName === 'CANVAS');
+    if (!onCanvas) return;
+    var nearPen = (performance.now() - lastPenTs) < 300;
+    if (penOnlyMode || nearPen) {
+      var changed = e.changedTouches || [];
+      for (var i = 0; i < changed.length; i++) {
+        blockedTouchIds.add(changed[i].identifier);
+      }
+      suppress(e);
+    }
+  }
+
+  function onTouchMove(e) {
+    if (blockedTouchIds.size === 0) return;
+    var changed = e.changedTouches || [];
+    for (var i = 0; i < changed.length; i++) {
+      if (blockedTouchIds.has(changed[i].identifier)) {
+        suppress(e);
+        return;
+      }
+    }
+  }
+
+  function onTouchEnd(e) {
+    if (blockedTouchIds.size === 0) return;
+    var shouldSuppress = false;
+    var changed = e.changedTouches || [];
+    for (var i = 0; i < changed.length; i++) {
+      if (blockedTouchIds.delete(changed[i].identifier)) {
+        shouldSuppress = true;
+      }
+    }
+    if (shouldSuppress) {
+      suppress(e);
+    }
+  }
+
+  window.addEventListener('pointerdown', onPointerDown, { capture: true, passive: false });
+  window.addEventListener('pointermove', onPointerMove, { capture: true, passive: false });
+  window.addEventListener('pointerup', onPointerEnd, { capture: true, passive: false });
+  window.addEventListener('pointercancel', onPointerEnd, { capture: true, passive: false });
+  window.addEventListener('touchstart', onTouchStart, { capture: true, passive: false });
+  window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
+  window.addEventListener('touchend', onTouchEnd, { capture: true, passive: false });
+  window.addEventListener('touchcancel', onTouchEnd, { capture: true, passive: false });
 
   // Floating collapsible quick-action pill (bottom-left)
   var barButtons = {};
@@ -424,6 +421,10 @@ internal object TabletGesturesScript {
       toggleSticky('alt', 'Alt', 'AltLeft', 'Alt');
     });
     barButtons.penOnly = makeBtn('\u270E', 'Pen-Only Canvas', function() {
+      if (hasNativePenEngine()) {
+        showHud('\u270E Native Pen Mode');
+        return;
+      }
       penOnlyMode = !penOnlyMode;
       try { localStorage.setItem(PEN_ONLY_KEY, penOnlyMode ? 'true' : 'false'); } catch (e) {}
       updateBtnState(barButtons.penOnly, penOnlyMode);
@@ -445,7 +446,7 @@ internal object TabletGesturesScript {
     }
     bar.appendChild(barButtons.collapse);
 
-    updateBtnState(barButtons.penOnly, penOnlyMode);
+    updateBtnState(barButtons.penOnly, !hasNativePenEngine() && penOnlyMode);
     barContainer = bar;
     (document.body || document.documentElement).appendChild(bar);
     setBarCollapsed(barCollapsed);
