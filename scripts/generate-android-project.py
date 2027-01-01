@@ -2,13 +2,15 @@
 """Generates a Gradle Android application project for any native-shell app in apps-manifest.json.
 
 Reuses the shared `crates/artcraft-android-shell/android-shared` Kotlin/Gradle module so
-all 16 ArtCraft APKs share identical Lenovo Tab Pen Plus (144 Hz) and SAF behavior.
+all ArtCraft APKs share identical Lenovo Idea Tab Pro Gen 2 (144 Hz), Lenovo Tab Pen Plus,
+COOP/COEP offline loopback server, and Android SAF behavior.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -23,15 +25,23 @@ def generate_project(root: Path, app_id: str, out_dir: Path) -> Path:
 
     pkg = app["package_name"]
     pkg_path = pkg.replace(".", "/")
-    lib_name = app["crate_name"].replace("-", "_")
     shared_rel = (root / "crates" / "artcraft-android-shell" / "android-shared").resolve()
+    logo_src = root / "branding" / "openart-logo.png"
 
     out_dir.mkdir(parents=True, exist_ok=True)
     app_dir = out_dir / "app"
     java_dir = app_dir / "src" / "main" / "java" / pkg_path
-    jni_dir = app_dir / "src" / "main" / "jniLibs" / "arm64-v8a"
-    java_dir.mkdir(parents=True, exist_ok=True)
-    jni_dir.mkdir(parents=True, exist_ok=True)
+    xml_dir = app_dir / "src" / "main" / "res" / "xml"
+    drawable_dir = app_dir / "src" / "main" / "res" / "drawable"
+    studio_assets_dir = app_dir / "src" / "main" / "assets" / "studio"
+    for d in (java_dir, xml_dir, drawable_dir, studio_assets_dir):
+        d.mkdir(parents=True, exist_ok=True)
+
+    if logo_src.is_file():
+        shutil.copy2(logo_src, drawable_dir / "ic_launcher.png")
+        icon_attr = '\n        android:icon="@drawable/ic_launcher"\n        android:roundIcon="@drawable/ic_launcher"'
+    else:
+        icon_attr = ""
 
     (out_dir / "settings.gradle.kts").write_text(
         f"""pluginManagement {{
@@ -105,6 +115,10 @@ android {{
         }}
     }}
 
+    androidResources {{
+        noCompress += listOf("wasm", "ttf", "otf", "woff2")
+    }}
+
     compileOptions {{
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -118,7 +132,22 @@ android {{
 dependencies {{
     implementation(project(":android-shared"))
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
 }}
+""",
+        encoding="utf-8",
+    )
+
+    # Loopback-only cleartext network policy strictly for LocalStudioServer (127.0.0.1 / localhost).
+    (xml_dir / "network_security_config.xml").write_text(
+        """<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
 """,
         encoding="utf-8",
     )
@@ -138,16 +167,17 @@ dependencies {{
     (app_dir / "src" / "main" / "AndroidManifest.xml").write_text(
         f"""<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-{permissions_xml}{features_xml}    <application
-        android:label="{app['name']}"
+{permissions_xml}{features_xml}    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:label="{app['name']}"{icon_attr}
         android:hardwareAccelerated="true"{large_heap_attr}
         android:resizeableActivity="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.AppCompat.NoActionBar">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|density">
-            <meta-data android:name="android.app.lib_name" android:value="{lib_name}" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -159,17 +189,14 @@ dependencies {{
         encoding="utf-8",
     )
 
+    folder_name = app["name"].replace(" ", "_")
     (java_dir / "MainActivity.kt").write_text(
         f"""package {pkg}
 
-import com.openart.shell.OpenArtActivity
+import com.openart.shell.OpenArtStudioActivity
 
-class MainActivity : OpenArtActivity() {{
-    companion object {{
-        init {{
-            System.loadLibrary("{lib_name}")
-        }}
-    }}
+class MainActivity : OpenArtStudioActivity() {{
+    override val appFolderName: String = "{folder_name}"
 }}
 """,
         encoding="utf-8",

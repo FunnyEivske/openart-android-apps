@@ -15,28 +15,39 @@ on:
       app_id:
         description: 'App ID from apps-manifest.json (or "all" for every pinned app)'
         required: true
-        default: 'vectorcraft'
+        default: 'all'
+      release_tag:
+        description: 'GitHub Release tag for published APKs'
+        required: false
+        default: 'catalog-v0.1.0'
 
 permissions:
   contents: write
 
 jobs:
-  build-apk:
+  resolve-matrix:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
     steps:
       - name: Checkout openart-android-apps
         uses: actions/checkout@v4
 
       - name: Resolve target pinned app(s) and enforce 40-char SHA gate
         id: resolve
+        env:
+          INPUT_APP_ID: ${{ github.event.inputs.app_id }}
+          INPUT_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
         run: |
           python3 - <<'PY'
-          import json, os, re, sys
+          import json, os, re
           from pathlib import Path
 
           manifest = json.loads(Path("apps-manifest.json").read_text(encoding="utf-8"))
           ref_name = os.environ.get("GITHUB_REF_NAME", "")
-          input_id = os.environ.get("INPUT_APP_ID", "")
+          input_id = os.environ.get("INPUT_APP_ID", "").strip()
+          input_tag = os.environ.get("INPUT_RELEASE_TAG", "").strip()
 
           if input_id:
               target = input_id
@@ -44,6 +55,8 @@ jobs:
               target = ref_name.removeprefix("release/").split("-v")[0]
           else:
               target = "all"
+
+          release_tag = input_tag or (ref_name if os.environ.get("GITHUB_REF_TYPE") == "tag" else "catalog-v0.1.0")
 
           sha_re = re.compile(r"^[0-9a-f]{40}$")
           selected = []
@@ -61,16 +74,35 @@ jobs:
                       f"SECURITY BLOCK: {app['app_id']} has no valid 40-char pinned_commit. "
                       f"Run scripts/review-and-pin.sh first."
                   )
-              selected.append(app)
+              selected.append({
+                  "app_id": app["app_id"],
+                  "name": app["name"],
+                  "upstream_repo": app["upstream_repo"],
+                  "pinned_commit": pinned,
+                  "version_name": app["version_name"],
+                  "web_build_dir": app.get("web_build_dir", f"apps/{app['app_id']}-web"),
+                  "web_build_mode": app.get("web_build_mode", "trunk"),
+              })
 
           if not selected:
               raise SystemExit(f"No pinned apps ready to build for target='{target}'.")
 
-          Path("/tmp/selected_apps.json").write_text(json.dumps(selected), encoding="utf-8")
-          print(f"Approved for build: {[a['app_id'] for a in selected]}")
+          gh_out = Path(os.environ["GITHUB_OUTPUT"])
+          with gh_out.open("a", encoding="utf-8") as f:
+              f.write(f"matrix={json.dumps({'include': selected})}\n")
+              f.write(f"release_tag={release_tag}\n")
+          print(f"Approved for build ({release_tag}): {[a['app_id'] for a in selected]}")
           PY
-        env:
-          INPUT_APP_ID: ${{ github.event.inputs.app_id }}
+
+  build-apk:
+    needs: resolve-matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.resolve-matrix.outputs.matrix) }}
+    steps:
+      - name: Checkout openart-android-apps
+        uses: actions/checkout@v4
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -78,25 +110,37 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK & NDK
+      - name: Setup Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Setup Android SDK & Build Tools
         run: |
-          SDKMANAGER=$(find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER=$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
           if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager not found under ${ANDROID_HOME}/cmdline-tools" >&2
+            echo "ERROR: sdkmanager not found under ${SDK_ROOT}/cmdline-tools" >&2
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
-          echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
+          echo "${SDK_ROOT}/platform-tools" >> "$GITHUB_PATH"
 
-      - name: Setup Rust with Android target
+      - name: Setup Rust with wasm32 target
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          targets: wasm32-unknown-unknown
 
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk --locked
+      - name: Install trunk (prebuilt Linux x64)
+        run: |
+          TRUNK_VER="0.21.14"
+          curl -fsSL "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VER}/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C /usr/local/bin trunk
+          trunk --version
 
       - name: Decode single release keystore
         env:
@@ -107,74 +151,135 @@ jobs:
             exit 1
           fi
           echo "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/openart-release.jks"
-          echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/openart-release.jks" >> "${GITHUB_ENV}"
+          echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/openart-release.jks" >> "$GITHUB_ENV"
 
-      - name: Fetch pinned upstream source, compile arm64-v8a APK, sign, and hash
+      - name: Fetch pinned upstream source and verify exact SHA
+        run: |
+          UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
+          mkdir -p "$UP_DIR"
+          git clone --no-checkout "https://github.com/${{ matrix.upstream_repo }}.git" "$UP_DIR"
+          git -C "$UP_DIR" fetch --depth 1 origin "${{ matrix.pinned_commit }}"
+          git -C "$UP_DIR" checkout --detach "${{ matrix.pinned_commit }}"
+          HEAD_SHA=$(git -C "$UP_DIR" rev-parse HEAD)
+          if [ "$HEAD_SHA" != "${{ matrix.pinned_commit }}" ]; then
+            echo "SECURITY BLOCK: HEAD (${HEAD_SHA}) != pinned_commit (${{ matrix.pinned_commit }})" >&2
+            exit 1
+          fi
+          echo "Verified exact pinned commit for ${{ matrix.app_id }}: ${HEAD_SHA}"
+
+      - name: Compile studio web bundle
+        run: |
+          UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
+          WEB_DIR="${UP_DIR}/${{ matrix.web_build_dir }}"
+          if [ "${{ matrix.web_build_mode }}" = "xtask-web" ]; then
+            cd "$UP_DIR"
+            cargo xtask web
+          else
+            cd "$WEB_DIR"
+            if [ -f "Trunk.toml" ]; then
+              trunk build --release
+            else
+              trunk build --release --dist "${UP_DIR}/dist/web" --public-url "./"
+            fi
+          fi
+
+      - name: Package, sign, and verify Android APK
         env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          mkdir -p dist-apks .upstream-cache
-          python3 - <<'PY'
-          import json, os, subprocess
-          from pathlib import Path
+          UP_DIR="${RUNNER_TEMP}/upstream-${{ matrix.app_id }}"
+          PROJ_DIR="${RUNNER_TEMP}/gradle-${{ matrix.app_id }}"
+          DIST_DIR=$(find "$UP_DIR" -maxdepth 4 -type f -name "index.html" -path "*dist*" -exec dirname {} \; | head -n 1)
+          if [ -z "$DIST_DIR" ]; then
+            DIST_DIR=$(find "$UP_DIR/dist" -type f -name "index.html" -exec dirname {} \; 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -z "$DIST_DIR" ]; then
+            echo "ERROR: Could not locate compiled dist/index.html under ${UP_DIR}" >&2
+            find "$UP_DIR" -maxdepth 4 -name "index.html" >&2
+            exit 1
+          fi
+          echo "Bundling studio assets from: ${DIST_DIR}"
 
-          apps = json.loads(Path("/tmp/selected_apps.json").read_text(encoding="utf-8"))
-          root = Path.cwd()
+          python3 scripts/generate-android-project.py "${{ matrix.app_id }}" --out-dir "$PROJ_DIR"
+          cp -r "${DIST_DIR}/." "${PROJ_DIR}/app/src/main/assets/studio/"
 
-          for app in apps:
-              app_id = app["app_id"]
-              pinned = app["pinned_commit"]
-              repo_url = f"https://github.com/{app['upstream_repo']}.git"
-              up_dir = root / ".upstream-cache" / app_id
+          gradle --no-daemon --project-dir "$PROJ_DIR" :app:assembleRelease
 
-              if not up_dir.exists():
-                  subprocess.check_call(["git", "clone", "--no-checkout", repo_url, str(up_dir)])
-              subprocess.check_call(["git", "-C", str(up_dir), "fetch", "--depth", "1", "origin", pinned])
-              subprocess.check_call(["git", "-C", str(up_dir), "checkout", "--detach", pinned])
-              head = subprocess.check_output(["git", "-C", str(up_dir), "rev-parse", "HEAD"], text=True).strip()
-              if head != pinned:
-                  raise SystemExit(f"SECURITY BLOCK: HEAD ({head}) != pinned_commit ({pinned}) for {app_id}")
+          RAW_APK=$(find "${PROJ_DIR}/app/build/outputs/apk/release" -name "*.apk" | head -n 1)
+          mkdir -p dist-apks
+          OUT_APK="dist-apks/${{ matrix.app_id }}-v${{ matrix.version_name }}-arm64-v8a.apk"
+          cp "$RAW_APK" "$OUT_APK"
+          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify "$OUT_APK"
+          sha256sum "$OUT_APK" | awk '{print $1 "  '"$(basename "$OUT_APK")"'"}' > "${OUT_APK}.sha256"
+          cat "${OUT_APK}.sha256"
 
-              crate_name = app["crate_name"]
-              lib_name = crate_name.replace("-", "_")
-              proj_dir = root / ".upstream-cache" / f"gradle-{app_id}"
-              subprocess.check_call(["python3", "scripts/generate-android-project.py", app_id, "--out-dir", str(proj_dir)])
-
-              subprocess.check_call([
-                  "cargo", "ndk", "-t", "arm64-v8a", "-o", str(proj_dir / "app/src/main/jniLibs"),
-                  "build", "--release", "-p", crate_name, "--features", "android-runtime"
-              ])
-              subprocess.check_call(["gradle", "--project-dir", str(proj_dir), ":app:assembleRelease"])
-
-              apk = next((proj_dir / "app/build/outputs/apk/release").glob("*.apk"))
-              dest = root / "dist-apks" / f"{app_id}-v{app['version_name']}-arm64-v8a.apk"
-              dest.write_bytes(apk.read_bytes())
-              print(f"Built signed APK: {dest}")
-          PY
-
-      - name: Generate android-catalog.json with verified SHA-256 digests
-        run: |
-          BASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}"
-          python3 scripts/generate-catalog.py --apk-dir dist-apks --release-base-url "${BASE_URL}"
-
-      - name: Upload signed APK and catalog artifacts
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: openart-android-apks
+          name: apk-${{ matrix.app_id }}
           path: |
             dist-apks/*.apk
             dist-apks/*.sha256
-            android-catalog.json
           if-no-files-found: error
 
-      - name: Publish to GitHub Release (tag pushes only)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+  publish-catalog:
+    needs: [resolve-matrix, build-apk]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout openart-android-apps
+        uses: actions/checkout@v4
         with:
-          files: |
-            dist-apks/*.apk
-            dist-apks/*.sha256
-            android-catalog.json
+          ref: main
+
+      - name: Download built APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: apk-*
+          path: dist-apks
+          merge-multiple: true
+
+      - name: Check if any APKs succeeded
+        id: check
+        run: |
+          COUNT=$(find dist-apks -name "*.apk" | wc -l)
+          echo "apk_count=${COUNT}" >> "$GITHUB_OUTPUT"
+          ls -la dist-apks || true
+
+      - name: Generate android-catalog.json with verified SHA-256 digests
+        if: steps.check.outputs.apk_count != '0'
+        run: |
+          TAG="${{ needs.resolve-matrix.outputs.release_tag }}"
+          BASE_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+          python3 scripts/generate-catalog.py --apk-dir dist-apks --release-base-url "${BASE_URL}"
+
+      - name: Publish signed APKs to GitHub Release
+        if: steps.check.outputs.apk_count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ needs.resolve-matrix.outputs.release_tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-apks/*.apk dist-apks/*.sha256 android-catalog.json --clobber
+          else
+            gh release create "$TAG" dist-apks/*.apk dist-apks/*.sha256 android-catalog.json \
+              --title "OpenArt Android Apps (${TAG})" \
+              --notes "Human-gated, SHA-256 verified Android APKs built from pinned storytold/* commits for Lenovo Idea Tab Pro Gen 2 & Tab Pen Plus."
+          fi
+
+      - name: Commit updated android-catalog.json to main
+        if: steps.check.outputs.apk_count != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-catalog.json
+          if git diff --cached --quiet; then
+            echo "android-catalog.json unchanged."
+          else
+            git commit -m "chore(catalog): publish verified SHA-256 APK catalog for ${{ needs.resolve-matrix.outputs.release_tag }}"
+            git push origin main
+          fi

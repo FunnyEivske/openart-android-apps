@@ -132,11 +132,13 @@ def main() -> int:
             if app_id == "soundcraft":
                 assert 'android.permission.RECORD_AUDIO' in manifest_xml, "soundcraft missing RECORD_AUDIO"
                 assert 'android.hardware.audio.low_latency' in manifest_xml, "soundcraft missing audio.low_latency"
+            net_cfg = (proj_dir / "app" / "src" / "main" / "res" / "xml" / "network_security_config.xml").read_text(encoding="utf-8")
+            assert 'cleartextTrafficPermitted="false"' in net_cfg, f"base cleartext not blocked for {app_id}"
+            assert "127.0.0.1" in net_cfg, f"loopback missing for {app_id}"
             main_kt = proj_dir / "app" / "src" / "main" / "java" / "com" / "openart" / app_id / "MainActivity.kt"
             assert main_kt.is_file(), f"missing {main_kt}"
             kt_text = main_kt.read_text(encoding="utf-8")
-            assert "OpenArtActivity" in kt_text
-            assert f'System.loadLibrary("{app_id}_android")' in kt_text
+            assert "OpenArtStudioActivity" in kt_text
     print("OK: generate-android-project.py verified for all 9 priority apps (incl. SoundCraft low-latency audio).")
 
     print("\nALL PIPELINE CHECKS PASSED.")
