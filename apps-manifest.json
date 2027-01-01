@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2027-01-01T13:20:51Z",
+  "updated_at": "2027-01-01T17:26:39Z",
   "curated_by": "FunnyEivske",
   "release_policy": "human-gated-pinned-commits",
   "signing_policy": "single-maintainer-release-keystore",
@@ -89,8 +89,8 @@
       "upstream_ref": "v0.27.0",
       "upstream_ui_crate": "vectorcraft-ui-egui",
       "pinned_commit": "afcec8a0331eda50a9f2fd5063b6bf8b846bb099",
-      "version_name": "0.27.0-android.2",
-      "version_code": 3,
+      "version_name": "0.27.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -103,7 +103,7 @@
         ".vectorcraft",
         ".pdf"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: bezier/node-redigering på sideknapp, snap/modifier-knapper og håndflateavvisning + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: bezier/node-redigering på sideknapp, snap/modifier-knapper og håndflateavvisning + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.27.0.",
@@ -118,7 +118,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/vectorcraft/releases/download/v0.27.0/vectorcraft-web-0.27.0.zip",
       "official_web_zip_sha256": "81f4c83d5f81a8db4a306624039a87a02093dea60cdbd9a9368bf2dafefe2c37",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "photocraft",
@@ -130,8 +130,8 @@
       "upstream_ref": "v0.25.0",
       "upstream_ui_crate": "photocraft-ui-egui",
       "pinned_commit": "ce1b4ec6683c161b9686fd20ccd735539a729eaa",
-      "version_name": "0.25.0-android.2",
-      "version_code": 3,
+      "version_name": "0.25.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -145,7 +145,7 @@
         ".psd",
         ".pcraft"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: 4096 trykknivåer, helning, viskelær på sideknapp, maske-snarvei og stort minnebudsjett + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: 4096 trykknivåer, helning, viskelær på sideknapp, maske-snarvei og stort minnebudsjett + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.25.0.",
@@ -160,7 +160,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/photocraft/releases/download/v0.25.0/photocraft-web-0.25.0.zip",
       "official_web_zip_sha256": "8a6709a9627548561374e3d9b07675b28686254c18fe6851835d8c08aaa20c92",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "anicraft",
@@ -172,8 +172,8 @@
       "upstream_ref": "v0.4.0",
       "upstream_ui_crate": "anicraft-ui-egui",
       "pinned_commit": "7d1f5c7881b156f70706359502947d20b9d0d2d5",
-      "version_name": "0.4.0-android.1",
-      "version_code": 2,
+      "version_name": "0.4.0-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -185,7 +185,7 @@
         ".gif",
         ".mp4"
       ],
-      "release_notes": "Nettbrett-utgave av AniCraft (v0.4.0) for 2D-animasjon med trykkfølsom penn, strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av AniCraft (v0.4.0) for 2D-animasjon med trykkfølsom penn, strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.4.0 (7d1f5c7881b1) with verified SHA256SUMS.txt.",
@@ -199,7 +199,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/anicraft/releases/download/v0.4.0/anicraft-web-0.4.0.zip",
       "official_web_zip_sha256": "eefb080d53db8eccad5c3a32869788a5b849264a35c2f283d096d02317ed68ec",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "texturecraft",
@@ -211,8 +211,8 @@
       "upstream_ref": "v0.7.4",
       "upstream_ui_crate": "texturecraft-ui-egui",
       "pinned_commit": "a9bcffc905db6ae3d9c421474ac21b5c3d692227",
-      "version_name": "0.7.4-android.1",
-      "version_code": 2,
+      "version_name": "0.7.4-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -226,7 +226,7 @@
         ".png",
         ".exr"
       ],
-      "release_notes": "Nettbrett-utgave av TextureCraft (v0.7.4) for 3D-teksturmaling med pennestøtte, strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av TextureCraft (v0.7.4) for 3D-teksturmaling med pennestøtte, strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.7.4 (a9bcffc905db) with verified SHA256SUMS.txt.",
@@ -240,7 +240,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/texturecraft/releases/download/v0.7.4/texturecraft-web-0.7.4.zip",
       "official_web_zip_sha256": "a3e9927b5a2dd6300a9a847c2fddf391c42ce369cb29d1bd953a4c3f77eb7d58",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "materialcraft",
@@ -252,8 +252,8 @@
       "upstream_ref": "v0.5.0",
       "upstream_ui_crate": "materialcraft-ui-egui",
       "pinned_commit": "c913d46dd0d04061be13b885212dc366e6a89123",
-      "version_name": "0.5.0-android.1",
-      "version_code": 2,
+      "version_name": "0.5.0-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "precision",
@@ -265,7 +265,7 @@
         ".hdr",
         ".json"
       ],
-      "release_notes": "Nettbrett-utgave av MaterialCraft (v0.5.0) for prosedyrelle PBR-materialer med strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av MaterialCraft (v0.5.0) for prosedyrelle PBR-materialer med strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.5.0 (c913d46dd0d0) with verified SHA256SUMS.txt.",
@@ -279,7 +279,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/materialcraft/releases/download/v0.5.0/materialcraft-web-0.5.0.zip",
       "official_web_zip_sha256": "fe7f3c7295f7ab709702c5c8f23beee7b68eafdf06e73d55208fc29d7fa57120",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "filmcraft",
@@ -291,8 +291,8 @@
       "upstream_ref": "v0.21.1",
       "upstream_ui_crate": "filmcraft-ui-egui",
       "pinned_commit": "b2853f13f27f3bafdaf96666f9c5f121bf98f7df",
-      "version_name": "0.21.1-android.2",
-      "version_code": 3,
+      "version_name": "0.21.1-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "precision",
@@ -304,7 +304,7 @@
         ".mkv",
         ".webm"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: presis tidslinjeskrubbing, kutt på sideknapp, spill/pause og stort minnebudsjett for video + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: presis tidslinjeskrubbing, kutt på sideknapp, spill/pause og stort minnebudsjett for video + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.21.1.",
@@ -319,7 +319,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/filmcraft/releases/download/v0.21.1/filmcraft-web-0.21.1.zip",
       "official_web_zip_sha256": "76ac2218397c3a1452dd3b9c7f434be1040820e9d4eff0d6c25f272276200854",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "lightcraft",
@@ -331,8 +331,8 @@
       "upstream_ref": "v0.24.0",
       "upstream_ui_crate": "lightcraft-ui-egui",
       "pinned_commit": "3fce8cc399e982319f362c7d819221fd1b379562",
-      "version_name": "0.24.0-android.2",
-      "version_code": 3,
+      "version_name": "0.24.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -346,7 +346,7 @@
         ".jpg",
         ".jpeg"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: før/etter-knapp på pennen, maskepensel med trykkfølsomhet og RAW-minnebudsjett + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: før/etter-knapp på pennen, maskepensel med trykkfølsomhet og RAW-minnebudsjett + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.24.0.",
@@ -361,7 +361,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/lightcraft/releases/download/v0.24.0/lightcraft-web-0.24.0.zip",
       "official_web_zip_sha256": "5aba29711eba34e103ff8d3f86ed3a41538b525bfc135b3bc208e57f0319a57c",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "pdfcraft",
@@ -373,8 +373,8 @@
       "upstream_ref": "v0.23.2",
       "upstream_ui_crate": "pdfcraft-ui-egui",
       "pinned_commit": "1955e5635f37405e001a086eb00f06762d3296a7",
-      "version_name": "0.23.2-android.1",
-      "version_code": 2,
+      "version_name": "0.23.2-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -383,7 +383,7 @@
       "file_extensions": [
         ".pdf"
       ],
-      "release_notes": "Nettbrett-utgave av PdfCraft (v0.23.2) for PDF-redigering og signering med penn, strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av PdfCraft (v0.23.2) for PDF-redigering og signering med penn, strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.23.2 (1955e5635f37) with verified SHA256SUMS.txt.",
@@ -397,7 +397,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-web-0.23.2.zip",
       "official_web_zip_sha256": "b5e754838b000e4ad1633cfe9f73b268a3a1dc905ffcfbfdbadd530c9358dedb",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "effectcraft",
@@ -409,8 +409,8 @@
       "upstream_ref": "v0.27.0",
       "upstream_ui_crate": "effectcraft-ui-egui",
       "pinned_commit": "f34b176a0ced3c852ecc5be9addffcfdbbdc1573",
-      "version_name": "0.27.0-android.2",
-      "version_code": 3,
+      "version_name": "0.27.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "precision",
@@ -422,7 +422,7 @@
         ".json",
         ".exr"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: keyframe-knapp på pennen, maske/rotoskop-snarveier og stort minnebudsjett for effekter + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: keyframe-knapp på pennen, maske/rotoskop-snarveier og stort minnebudsjett for effekter + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.27.0.",
@@ -437,7 +437,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/effectcraft/releases/download/v0.27.0/effectcraft-web-0.27.0.zip",
       "official_web_zip_sha256": "1ab5e26e1aee316f7bb7e8a2cdadcdec8cbf7f2d6f1f1f273c57b89e9d1b2cce",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "designcraft",
@@ -449,8 +449,8 @@
       "upstream_ref": "v0.23.0",
       "upstream_ui_crate": "designcraft-ui-egui",
       "pinned_commit": "e5000ffe675b4e0fc1b992e2ae81367c9e4034f3",
-      "version_name": "0.23.0-android.2",
-      "version_code": 3,
+      "version_name": "0.23.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "precision",
@@ -461,7 +461,7 @@
         ".svg",
         ".idml"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: hjelpelinjer, snap-snarveier og skarp 3.5K-layoutskalering for trykksaker + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: hjelpelinjer, snap-snarveier og skarp 3.5K-layoutskalering for trykksaker + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.23.0.",
@@ -476,7 +476,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/designcraft/releases/download/v0.23.0/designcraft-web-0.23.0.zip",
       "official_web_zip_sha256": "3d00ca5335d5caba4a801e899c62714db619f210a7c3eb3e38bdf6de5a4a1b55",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "figcraft",
@@ -488,8 +488,8 @@
       "upstream_ref": "v0.21.0",
       "upstream_ui_crate": "figcraft-ui-egui",
       "pinned_commit": "8484515ecdaaeb1da86e4a452cad52b4d9bd5857",
-      "version_name": "0.21.0-android.2",
-      "version_code": 3,
+      "version_name": "0.21.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "drawing",
@@ -501,7 +501,7 @@
         ".fig",
         ".json"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: node- og fargevelger på pennen, guider/snap-snarveier og håndflateavvisning + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: node- og fargevelger på pennen, guider/snap-snarveier og håndflateavvisning + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.21.0.",
@@ -516,7 +516,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/figcraft/releases/download/v0.21.0/figcraft-web-0.21.0.zip",
       "official_web_zip_sha256": "d67f3efca648206a0c986edb2a23f1fecb8cab4ec7539682abadf1acdad20be9",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "soundcraft",
@@ -528,8 +528,8 @@
       "upstream_ref": "v0.21.0",
       "upstream_ui_crate": "soundcraft-ui-egui",
       "pinned_commit": "8e700934fd37f74377b21d8625329ac517012e54",
-      "version_name": "0.21.0-android.2",
-      "version_code": 3,
+      "version_name": "0.21.0-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "precision",
@@ -542,7 +542,7 @@
         ".ogg",
         ".aac"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: lav-latens Android-lyd, mikrofontilgang, opptak/loop/kutt-knapper og presis automasjon + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: lav-latens Android-lyd, mikrofontilgang, opptak/loop/kutt-knapper og presis automasjon + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.21.0.",
@@ -559,7 +559,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-web-0.21.0.zip",
       "official_web_zip_sha256": "ab702786b24d2fcfde729825b606500f7ff602bd5c41552599e052a82eadd4e7",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "cadcraft",
@@ -571,8 +571,8 @@
       "upstream_ref": "v0.22.1",
       "upstream_ui_crate": "cadcraft-ui-egui",
       "pinned_commit": "298515c692d8e90ad93683275c3fbb76b3a4a687",
-      "version_name": "0.22.1-android.2",
-      "version_code": 3,
+      "version_name": "0.22.1-android.3",
+      "version_code": 4,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "precision",
@@ -587,7 +587,7 @@
         ".igs",
         ".svg"
       ],
-      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: lineær presisjonskurve, Snap/Ortho/Mål-knapper og teknisk tegning med penn + strømmende lasting uten minnekrasj og ca. 60 % mindre APK.",
+      "release_notes": "Prioritert nettbrett-utgave for Lenovo Idea Tab Pro Gen 2 (144 Hz) & Tab Pen Plus: lineær presisjonskurve, Snap/Ortho/Mål-knapper og teknisk tegning med penn + strømmende lasting uten minnekrasj og ca. 60 % mindre APK + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned to stable upstream release tag v0.22.1.",
@@ -602,7 +602,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/cadcraft/releases/download/v0.22.1/cadcraft-web-0.22.1.zip",
       "official_web_zip_sha256": "822b417c3f4b176cdff55dbd35748d801ac70863cdfaf99ae61c6c3df490267c",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "wordcraft",
@@ -614,8 +614,8 @@
       "upstream_ref": "v0.22.0",
       "upstream_ui_crate": "wordcraft-ui-egui",
       "pinned_commit": "e059dd7ec2d5477a367195d7789ad085a39a8368",
-      "version_name": "0.22.0-android.1",
-      "version_code": 2,
+      "version_name": "0.22.0-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "navigation",
@@ -629,7 +629,7 @@
         ".txt",
         ".md"
       ],
-      "release_notes": "Nettbrett-utgave av WordCraft (v0.22.0) for dokumenter og Markdown med strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av WordCraft (v0.22.0) for dokumenter og Markdown med strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.22.0 (e059dd7ec2d5) with verified SHA256SUMS.txt.",
@@ -643,7 +643,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/wordcraft/releases/download/v0.22.0/wordcraft-web-0.22.0.zip",
       "official_web_zip_sha256": "ea3eeb3b4239964de05b27264e46fe0b2722f68b3bcffb3a2e7425ce5f416b40",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "deckcraft",
@@ -655,8 +655,8 @@
       "upstream_ref": "v0.21.0",
       "upstream_ui_crate": "deckcraft-ui-egui",
       "pinned_commit": "fc21937dcc043c6bff4f3e393521539db1ef3edc",
-      "version_name": "0.21.0-android.1",
-      "version_code": 2,
+      "version_name": "0.21.0-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "navigation",
@@ -668,7 +668,7 @@
         ".odp",
         ".pdf"
       ],
-      "release_notes": "Nettbrett-utgave av DeckCraft (v0.21.0) for presentasjoner med strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av DeckCraft (v0.21.0) for presentasjoner med strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.21.0 (fc21937dcc04) with verified SHA256SUMS.txt.",
@@ -682,7 +682,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/deckcraft/releases/download/v0.21.0/deckcraft-web-0.21.0.zip",
       "official_web_zip_sha256": "d23f0dc62b087b09fbed2c8cecd2428117efda5f81abfc7efac32fb8e168ef62",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     },
     {
       "app_id": "gridcraft",
@@ -694,8 +694,8 @@
       "upstream_ref": "v0.20.0",
       "upstream_ui_crate": "gridcraft-ui-egui",
       "pinned_commit": "fc9fd456b70041e7beced6d295085b83349c3ea3",
-      "version_name": "0.20.0-android.1",
-      "version_code": 2,
+      "version_name": "0.20.0-android.2",
+      "version_code": 3,
       "apk_url": null,
       "sha256": null,
       "stylus_profile": "navigation",
@@ -708,7 +708,7 @@
         ".ods",
         ".tsv"
       ],
-      "release_notes": "Nettbrett-utgave av GridCraft (v0.20.0) for regneark med strømmende lasting og komprimert APK-størrelse.",
+      "release_notes": "Nettbrett-utgave av GridCraft (v0.20.0) for regneark med strømmende lasting og komprimert APK-størrelse + 2-finger angre, 3-finger gjør om, klyp-zoom/panorering, håndflateavvisning og hurtiglinje for nettbrett.",
       "approved_by": "FunnyEivske",
       "approved_at": "2027-01-01T13:20:51Z",
       "audit_notes": "Pinned official release v0.20.0 (fc9fd456b700) with verified SHA256SUMS.txt.",
@@ -722,7 +722,7 @@
       "web_build_mode": "official-web-zip",
       "official_web_zip_url": "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-web-0.20.0.zip",
       "official_web_zip_sha256": "0ae1cc078775c692fcdb1f034367024d56f41cd143d9e47086f1b63796f07e4e",
-      "published_at": "2027-01-01T13:20:51Z"
+      "published_at": "2027-01-01T17:26:39Z"
     }
   ]
 }

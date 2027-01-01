@@ -8,11 +8,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.DownloadListener
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -71,8 +73,17 @@ open class OpenArtStudioActivity : AppCompatActivity() {
             settings.setSupportZoom(false)
             settings.builtInZoomControls = false
             settings.displayZoomControls = false
+            addJavascriptInterface(OpenArtStudioBridge(), "OpenArtStudio")
 
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    try {
+                        view?.evaluateJavascript(TabletGesturesScript.JS, null)
+                    } catch (_: Throwable) {
+                    }
+                }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: WebResourceRequest?
@@ -235,6 +246,18 @@ open class OpenArtStudioActivity : AppCompatActivity() {
         server?.close()
         server = null
         super.onDestroy()
+    }
+
+    inner class OpenArtStudioBridge {
+        @JavascriptInterface
+        fun hapticTick() {
+            runOnUiThread {
+                try {
+                    webView?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                } catch (_: Throwable) {
+                }
+            }
+        }
     }
 
     companion object {
