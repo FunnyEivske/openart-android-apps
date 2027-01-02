@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2027-01-01T20:13:26Z",
+  "updated_at": "2027-01-02T13:45:00Z",
   "curated_by": "FunnyEivske",
   "release_policy": "human-gated-pinned-commits",
   "apps": [
@@ -37,6 +37,23 @@
       "wasm_fallback": false,
       "release_notes": "Uoffisiell community-port av Blender 5.3.1 for Android (arm64-v8a, krever Vulkan 1.1+ / Android 12+). Støtter penn, touch-kontroller og automatisk gjenkjenning hvis allerede installert.",
       "published_at": "2026-11-20T21:05:37Z"
+    },
+    {
+      "app_id": "blockbench",
+      "name": "Blockbench Android",
+      "package_name": "com.openart.blockbench",
+      "version_name": "5.2.4-android.1",
+      "version_code": 1,
+      "upstream_repo": "JannisX11/blockbench",
+      "upstream_ref": "v5.2.4",
+      "upstream_commit": "a9603c8f144de07ef2fad03102fe0ef648ff014e",
+      "apk_url": "https://github.com/FunnyEivske/blockbench-android/releases/download/v5.2.4-android.1/Blockbench-v5.2.4-android-debug.apk",
+      "sha256": "e59d48ff7fd76091bc9bf381f8f779ea7291faac14579fe89118c50e5b48cbea",
+      "stylus_ready": true,
+      "lenovo_pen_plus": true,
+      "wasm_fallback": false,
+      "release_notes": "Low-poly 3D-modellering og teksturering for nettbrett (GPL-3.0) med håndflateavvisning, Lenovo-penntrykk, sideknapp-meny (panorering/høyreklikk/pipette), 1-finger høyreklikk og 2/3-finger angre/gjør om.",
+      "published_at": "2027-01-02T13:40:26Z"
     },
     {
       "app_id": "vectorcraft",

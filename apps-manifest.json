@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2027-01-01T20:13:26Z",
+  "updated_at": "2027-01-02T13:45:00Z",
   "curated_by": "FunnyEivske",
   "release_policy": "human-gated-pinned-commits",
   "signing_policy": "single-maintainer-release-keystore",
@@ -78,6 +78,37 @@
       "approved_at": "2027-01-01T14:15:00Z",
       "audit_notes": "Unofficial community Android port (Wanderson-Magalhaes/blender_for_android).",
       "tablet_tier": "community"
+    },
+    {
+      "app_id": "blockbench",
+      "name": "Blockbench Android",
+      "package_name": "com.openart.blockbench",
+      "crate_name": null,
+      "source_mode": "openart-capacitor",
+      "upstream_repo": "JannisX11/blockbench",
+      "upstream_ref": "v5.2.4",
+      "upstream_ui_crate": null,
+      "pinned_commit": "a9603c8f144de07ef2fad03102fe0ef648ff014e",
+      "version_name": "5.2.4-android.1",
+      "version_code": 1,
+      "apk_url": "https://github.com/FunnyEivske/blockbench-android/releases/download/v5.2.4-android.1/Blockbench-v5.2.4-android-debug.apk",
+      "sha256": "e59d48ff7fd76091bc9bf381f8f779ea7291faac14579fe89118c50e5b48cbea",
+      "stylus_profile": "3d",
+      "stylus_ready": true,
+      "lenovo_pen_plus": true,
+      "file_extensions": [
+        ".bbmodel",
+        ".obj",
+        ".gltf",
+        ".glb",
+        ".json"
+      ],
+      "release_notes": "Low-poly 3D-modellering og teksturering for nettbrett (GPL-3.0) med håndflateavvisning, Lenovo-penntrykk, sideknapp-meny (panorering/høyreklikk/pipette), 1-finger høyreklikk og 2/3-finger angre/gjør om.",
+      "published_at": "2027-01-02T13:40:26Z",
+      "approved_by": "FunnyEivske",
+      "approved_at": "2027-01-02T13:45:00Z",
+      "audit_notes": "Built from pinned JannisX11/blockbench v5.2.4 via Capacitor with Lenovo Precision Pen 2 gesture engine (FunnyEivske/blockbench-android).",
+      "tablet_tier": "priority"
     },
     {
       "app_id": "vectorcraft",
